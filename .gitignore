@@ -1,0 +1,6 @@
+# Machine specific, copy it from config.example.json
+/config.json
+# Twister output
+/cache/
+/runs/
+__pycache__/

@@ -1,0 +1,8 @@
+{
+  "zephyr_base": "/path/to/zephyrproject/zephyr",
+  "venv": "/path/to/zephyrproject/.venv",
+  "toolchain_variant": "zephyr",
+  "sdk_dir": "/path/to/zephyrproject/toolchains/sdk/zephyr-sdk-1.0.1",
+  "test_roots": ["tests"],
+  "default_platform": "mps2/an385"
+}
