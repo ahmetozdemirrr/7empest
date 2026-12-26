@@ -14,10 +14,11 @@ class PlannedTest:
     name: str
     platform: str
     runnable: bool  # False: Twister can build it here but not execute it
+    toolchain: str = ""  # Twister can plan a test once per toolchain
 
     @property
     def key(self):
-        return (self.path, self.name, self.platform)
+        return (self.path, self.name, self.platform, self.toolchain)
 
 
 def read_plan(path):
@@ -29,6 +30,7 @@ def read_plan(path):
             name=suite["name"],
             platform=suite["platform"],
             runnable=suite.get("runnable", False),
+            toolchain=suite.get("toolchain", ""),
         )
         for suite in data["testsuites"]
     ]
@@ -54,7 +56,10 @@ def filter_tests(tests, query):
     return [
         test
         for test in tests
-        if all(word in " ".join(test.key).lower() for word in words)
+        if all(
+            word in f"{test.path} {test.name} {test.platform}".lower()
+            for word in words
+        )
     ]
 
 
@@ -95,6 +100,7 @@ class SuiteResult:
     reason: str
     cases: tuple[CaseResult, ...]
     build_dir: Path
+    toolchain: str
 
 
 def read_run(folder):
@@ -112,6 +118,15 @@ def read_run(folder):
     results = [_suite_result(suite, folder / "out") for suite in suites.values()]
     order = {"FAILED": 0, "ERROR": 1}
     return sorted(results, key=lambda r: (order.get(r.status, 2), r.path, r.name))
+
+
+def unique_names(tests):
+    """Return the display names, with the toolchain where names repeat."""
+    names = [test.name for test in tests]
+    return [
+        f"{test.name} ({test.toolchain})" if names.count(test.name) > 1 else test.name
+        for test in tests
+    ]
 
 
 def count_statuses(results):
@@ -148,7 +163,12 @@ def _read_suites(path):
 
 
 def _suite_key(suite):
-    return (suite["path"], suite["name"], suite["platform"])
+    return (
+        suite["path"],
+        suite["name"],
+        suite["platform"],
+        suite.get("toolchain", ""),
+    )
 
 
 def _label(status):
@@ -180,6 +200,7 @@ def _suite_result(suite, outdir):
         reason=suite.get("reason") or "",
         cases=cases,
         build_dir=_build_dir(suite, outdir),
+        toolchain=suite.get("toolchain", ""),
     )
 
 

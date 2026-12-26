@@ -5,7 +5,7 @@ import tkinter as tk
 from tkinter import ttk
 
 from ..logs import read_log
-from ..results import count_statuses, find_reason, read_run
+from ..results import count_statuses, find_reason, read_run, unique_names
 from .coverage_view import CoverageView
 
 LOGS = (("Test output", "handler.log"), ("Build log", "build.log"))
@@ -110,11 +110,11 @@ class ResultsWindow(tk.Toplevel):
         """Read the run and fill the table. Errors are left to the caller."""
         results = read_run(self.run.folder)
         self.summary.set(f"{count_statuses(results)}  (run {self.run.state})")
-        for result in results:
+        for name, result in zip(unique_names(results), results, strict=True):
             row = self.tree.insert(
                 "",
                 "end",
-                text=result.name,
+                text=name,
                 values=(
                     result.status,
                     result.platform,

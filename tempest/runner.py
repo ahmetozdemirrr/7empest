@@ -12,6 +12,7 @@ from pathlib import Path
 from urllib.parse import quote, unquote
 
 from .config import CACHE_DIR, EXAMPLES_DIR, RUNS_DIR
+from .platforms import find_platform, read_platforms, similar_names
 from .results import select_from_plan
 
 STOP_GRACE_SECONDS = 10
@@ -72,6 +73,11 @@ def cached_plan(platform, cache_dir=CACHE_DIR):
     return Path(cache_dir) / f"plan-{quote(platform, safe='')}.json"
 
 
+def platforms_file(cache_dir=CACHE_DIR):
+    """Path of the saved list of all platforms. The file may not exist."""
+    return Path(cache_dir) / "platforms.json"
+
+
 def cached_platforms(cache_dir=CACHE_DIR):
     return sorted(
         unquote(file.stem.removeprefix("plan-"))
@@ -84,40 +90,62 @@ class ListJob:
 
     def __init__(self, config, platform, cache_dir=CACHE_DIR):
         self.config = config
-        self.platform = platform
+        self.platform = platform  # run() replaces a short name by the full one
         self.cache_dir = Path(cache_dir)
         self._process = None
         self._cancelled = False
 
     def run(self):
-        """Block until Twister is done and return the plan file."""
+        """Block until both lists are saved."""
         self.cache_dir.mkdir(parents=True, exist_ok=True)
-        target = cached_plan(self.platform, self.cache_dir)
         with tempfile.TemporaryDirectory(dir=self.cache_dir, prefix="list-") as tmp:
-            plan_file = Path(tmp) / "plan.json"
-            command = list_command(
-                self.config, self.platform, plan_file, Path(tmp) / "out"
-            )
-            self._process = subprocess.Popen(
-                command,
-                cwd=self.config.zephyr_base,
-                env=twister_env(self.config),
-                stdin=subprocess.DEVNULL,
-                stdout=subprocess.PIPE,
-                stderr=subprocess.STDOUT,
-                text=True,
-                errors="replace",
-            )
-            if self._cancelled:
-                self._process.terminate()
-            output, _ = self._process.communicate()
-            if self._process.returncode != 0 or not plan_file.is_file():
-                raise TwisterError(
-                    f"{output.strip()}\n\nexit code: {self._process.returncode}"
+            # Boards can be added too, so load the platforms again each time.
+            script = Path(__file__).with_name("list_platforms.py")
+            file = Path(tmp) / "platforms.json"
+            python = str(self.config.venv / "bin" / "python")
+            self._call([python, str(script), str(file)], file)
+            os.replace(file, platforms_file(self.cache_dir))
+
+            platforms = read_platforms(platforms_file(self.cache_dir))
+            known = find_platform(platforms, self.platform)
+            if known is not None:
+                self.platform = known.name
+            file = Path(tmp) / "plan.json"
+            try:
+                self._call(
+                    list_command(self.config, self.platform, file, Path(tmp) / "out"),
+                    file,
                 )
-            # Replace the old list only once the new one is complete.
-            os.replace(plan_file, target)
-        return target
+            except TwisterError as err:
+                if known is not None:
+                    raise
+                # Twister decides: it also accepts names that are not listed.
+                message = f'Platform "{self.platform}" was not found.'
+                if names := similar_names(platforms, self.platform):
+                    message += f"\nDid you mean: {', '.join(names)}?"
+                message += "\nPress Browse to see all platforms."
+                raise TwisterError(f"{message}\n\n{err}") from err
+            os.replace(file, cached_plan(self.platform, self.cache_dir))
+
+    def _call(self, command, result_file):
+        """Run a command that has to write result_file."""
+        self._process = subprocess.Popen(
+            command,
+            cwd=self.config.zephyr_base,
+            env=twister_env(self.config),
+            stdin=subprocess.DEVNULL,
+            stdout=subprocess.PIPE,
+            stderr=subprocess.STDOUT,
+            text=True,
+            errors="replace",
+        )
+        if self._cancelled:
+            self._process.terminate()
+        output, _ = self._process.communicate()
+        if self._process.returncode != 0 or not result_file.is_file():
+            raise TwisterError(
+                f"{output.strip()}\n\nexit code: {self._process.returncode}"
+            )
 
     def cancel(self):
         self._cancelled = True

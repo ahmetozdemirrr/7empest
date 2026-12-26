@@ -10,11 +10,13 @@ runner, in the background and reads the JSON files Twister writes.
 
 ## Features
 
-- List and search the tests of a platform
+- Browse the tests of a platform as a tree of modules and folders, or search
+- Select a single test, a folder or a whole module such as `kernel`
 - Run the selected tests, watch the log live, stop the run
 - See the result, times, failure reason and logs of every test
 - See line and branch coverage per file and open the detailed HTML report
 - Open or delete old runs
+- Choose any platform Zephyr supports, and see what is missing to use it
 - Light and dark mode
 
 ## Requirements
@@ -70,6 +72,29 @@ Start the app with the Python of the virtual environment:
 `7empest.example.failing` fails on purpose. Run it to see how a failure
 looks. If you add or remove tests, press **Refresh** to update the list.
 
+## Platforms
+
+A platform is the board, real or emulated, that the tests are built for. Type its
+name and press Enter, or press **Browse** to search all platforms.
+
+| Status in the Browse window | Meaning |
+|---|---|
+| ready | The tests can run on this computer |
+| build only | The tests are only built. Running them takes a real board or another simulator |
+| Toolchain, emulator or environment variable missing | The tests cannot run yet. Select a test and press **Run** to see what to install |
+
+Some platforms have a short name: `qemu_x86` stands for `qemu_x86/atom`.
+
+## Selecting tests
+
+The tree follows the folders below Zephyr's `tests/`. Click a box to select
+everything below it, click a folder name to open it. A dash in the box means that
+only some of the tests are selected. A folder with a single test is shown as that
+test.
+
+During a search, a box selects only the tests that match. Tests selected earlier
+stay selected, the line at the bottom shows how many there are.
+
 ## Results
 
 | Result | Meaning |
@@ -90,10 +115,13 @@ so its own summary can differ from the app in this case.
 |---|---|
 | `tempest/runner.py` | Builds the Twister commands, starts and stops them |
 | `tempest/results.py` | Reads Twister's JSON files |
+| `tempest/tree.py` | Groups the tests by folder |
+| `tempest/platforms.py` | Checks what a platform needs |
+| `tempest/list_platforms.py` | Asks Twister's code for all platforms |
 | `tempest/history.py`, `logs.py` | Run folders and log files |
 | `tempest/ui/` | The windows |
 | `examples/failing/` | The test that fails on purpose |
-| `cache/` | Saved test lists |
+| `cache/` | Saved lists of tests and platforms |
 | `runs/<date-time>/` | One folder per run. `out/` is Twister's output folder |
 
 The Python package is called `tempest` because a module name cannot start with a
@@ -114,7 +142,8 @@ Delete old runs in the **History** tab.
 python3 -m unittest discover tests
 ```
 
-They cover the reading of the JSON files and need neither Zephyr nor a display.
+They cover the reading of the JSON files, the test tree and the platform check.
+They need neither Zephyr nor a display.
 
 ## License
 

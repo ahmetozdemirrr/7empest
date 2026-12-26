@@ -77,14 +77,27 @@ class PlanTest(FolderTest):
         self.assertEqual(len(names("")), 2)
 
     def test_selection_keeps_the_rest_of_the_plan(self):
-        key = ("tests/kernel/fifo", "kernel.fifo", PLATFORM)
+        key = ("tests/kernel/fifo", "kernel.fifo", PLATFORM, "zephyr/gnu")
         data = results.select_from_plan(self.plan, {key})
         self.assertEqual([s["name"] for s in data["testsuites"]], ["kernel.fifo"])
         self.assertEqual(data["environment"], {"os": "Linux"})
 
     def test_selection_of_a_vanished_test_is_an_error(self):
         with self.assertRaises(ValueError):
-            results.select_from_plan(self.plan, {("gone", "gone", PLATFORM)})
+            results.select_from_plan(self.plan, {("gone", "gone", PLATFORM, "zephyr/gnu")})
+
+
+class ToolchainTest(FolderTest):
+    def test_same_test_with_two_toolchains(self):
+        both = [suite("sca"), suite("sca", toolchain="zephyr/llvm")]
+        plan = self.write("plan.json", {"testsuites": both})
+        tests = results.read_plan(plan)
+        self.assertEqual(len({test.key for test in tests}), 2)
+        self.assertEqual(
+            results.unique_names(tests), ["sca (zephyr/gnu)", "sca (zephyr/llvm)"]
+        )
+        data = results.select_from_plan(plan, {tests[1].key})
+        self.assertEqual(data["testsuites"], [both[1]])
 
 
 class RunTest(FolderTest):

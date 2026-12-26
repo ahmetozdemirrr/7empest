@@ -19,8 +19,18 @@ DARK = {
 }  # fmt: skip
 
 
+_current = LIGHT
+
+
+def color_new_window(window):
+    """Apply the current theme to a window created after apply_theme()."""
+    window.configure(background=_current["window"])
+    _color_plain_widgets(window, _current)
+
+
 def apply_theme(root, dark):
-    c = DARK if dark else LIGHT
+    global _current
+    c = _current = DARK if dark else LIGHT
     style = ttk.Style(root)
     style.theme_use("clam")
     style.configure(
@@ -66,6 +76,9 @@ def apply_theme(root, dark):
         background=[("selected", c["selected"])],
         foreground=[("selected", c["text"])],
     )
+
+    style.configure("Error.TLabel", foreground=c["failed"])
+    style.configure("Muted.TLabel", foreground=c["muted"])
 
     root.configure(background=c["window"])
     _color_plain_widgets(root, c)
