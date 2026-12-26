@@ -15,9 +15,11 @@ POLL_MS = 100
 
 
 class TestsTab(ttk.Frame):
-    def __init__(self, parent, config):
+    def __init__(self, parent, config, on_run):
         super().__init__(parent, padding=8)
         self.config_data = config
+        self.on_run = on_run  # called with plan file, test keys, coverage
+        self.run_active = False
         self.tests = []
         self.selected = set()  # keys of checked tests, also when filtered out
         self.rows = {}  # tree row id -> PlannedTest
@@ -74,7 +76,6 @@ class TestsTab(ttk.Frame):
         ):
             self.tree.heading(column, text=text, anchor="w")
             self.tree.column(column, width=width, stretch=stretch, anchor="w")
-        self.tree.tag_configure("build_only", foreground="#707070")
         self.tree.grid(row=0, column=0, sticky="nsew")
         scrollbar = ttk.Scrollbar(middle, command=self.tree.yview)
         scrollbar.grid(row=0, column=1, sticky="ns")
@@ -92,6 +93,14 @@ class TestsTab(ttk.Frame):
         ttk.Button(bottom, text="Clear selection", command=self.clear_selection).grid(
             row=0, column=1
         )
+        self.coverage = tk.BooleanVar()
+        ttk.Checkbutton(bottom, text="Coverage", variable=self.coverage).grid(
+            row=0, column=2, padx=(24, 8)
+        )
+        self.run_button = ttk.Button(
+            bottom, text="Run", command=self._run, style="Accent.TButton"
+        )
+        self.run_button.grid(row=0, column=3)
 
     # Loading
 
@@ -139,6 +148,7 @@ class TestsTab(ttk.Frame):
         state = "disabled" if loading else "normal"
         self.refresh_button.configure(state=state)
         self.platform_box.configure(state=state)
+        self._update_run_button()
         if loading:
             self.status.set(f"Asking Twister for the {self._job.platform} tests...")
 
@@ -187,12 +197,28 @@ class TestsTab(ttk.Frame):
                     test.platform,
                     "yes" if test.runnable else "build only",
                 ),
-                tags=() if test.runnable else ("build_only",),
+                tags=() if test.runnable else ("muted",),
             )
             self.rows[row] = test
         self._update_status()
 
+    def set_run_active(self, active):
+        self.run_active = active
+        self._update_run_button()
+
+    def _update_run_button(self):
+        ready = self.selected and self._job is None and not self.run_active
+        self.run_button.configure(state="normal" if ready else "disabled")
+
+    def _run(self):
+        self.on_run(
+            cached_plan(self.listed_platform),
+            frozenset(self.selected),
+            self.coverage.get(),
+        )
+
     def _update_status(self):
+        self._update_run_button()
         if self.listed_platform is None:
             self.status.set("No test list")
             return
@@ -211,6 +237,7 @@ class TestsTab(ttk.Frame):
         self.selected.clear()
         for row in self.rows:
             self.tree.set(row, "checked", UNCHECKED)
+        self._update_run_button()
         if self._job is None:
             self._update_status()
 

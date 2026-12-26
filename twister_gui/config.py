@@ -6,6 +6,9 @@ from pathlib import Path
 
 PROJECT_DIR = Path(__file__).resolve().parent.parent
 CACHE_DIR = PROJECT_DIR / "cache"
+RUNS_DIR = PROJECT_DIR / "runs"
+EXAMPLES_DIR = PROJECT_DIR / "examples"
+SETTINGS_FILE = PROJECT_DIR / "settings.json"
 
 
 class ConfigError(Exception):

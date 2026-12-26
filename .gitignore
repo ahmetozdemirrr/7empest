@@ -4,3 +4,5 @@
 /cache/
 /runs/
 __pycache__/
+# Theme choice of this user
+/settings.json

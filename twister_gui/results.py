@@ -16,7 +16,6 @@ class PlannedTest:
 
     @property
     def key(self):
-        # The same scenario name may exist in more than one folder.
         return (self.path, self.name, self.platform)
 
 
@@ -33,6 +32,19 @@ def read_plan(path):
         for suite in data["testsuites"]
     ]
     return sorted(tests, key=lambda test: test.key)
+
+
+def select_from_plan(plan_file, keys):
+    """Return the content of a plan file reduced to the tests in keys."""
+    data = json.loads(Path(plan_file).read_text(encoding="utf-8"))
+    data["testsuites"] = [
+        suite
+        for suite in data["testsuites"]
+        if (suite["path"], suite["name"], suite["platform"]) in keys
+    ]
+    if len(data["testsuites"]) != len(keys):
+        raise ValueError("the saved test list has changed, press Refresh")
+    return data
 
 
 def filter_tests(tests, query):

@@ -1,0 +1,3 @@
+tests:
+  twister_gui.example.failing:
+    tags: example
