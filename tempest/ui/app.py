@@ -15,8 +15,8 @@ from .theme import apply_theme
 
 class App(tk.Tk):
     def __init__(self, config):
-        super().__init__(className="TwisterGui")
-        self.title("Twister GUI")
+        super().__init__(className="7empest")
+        self.title("7empest")
         try:
             self._icon = tk.PhotoImage(file=ICON_FILE)
             self.iconphoto(True, self._icon)  # also for the result windows

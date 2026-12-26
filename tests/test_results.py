@@ -5,7 +5,7 @@ import tempfile
 import unittest
 from pathlib import Path
 
-from twister_gui import results
+from tempest import results
 
 PLATFORM = "mps2/an385"
 

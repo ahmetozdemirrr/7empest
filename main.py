@@ -1,13 +1,13 @@
 #!/usr/bin/env python3
-"""Start the Twister GUI."""
+"""Start 7empest."""
 
 import signal
 import sys
 import tkinter
 from tkinter import messagebox
 
-from twister_gui.config import ConfigError, load_config
-from twister_gui.ui.app import App
+from tempest.config import ConfigError, load_config
+from tempest.ui.app import App
 
 
 def show_error(message):
@@ -17,7 +17,7 @@ def show_error(message):
     except tkinter.TclError:
         return  # no display either
     root.withdraw()
-    messagebox.showerror("Twister GUI", message)
+    messagebox.showerror("7empest", message)
     root.destroy()
 
 

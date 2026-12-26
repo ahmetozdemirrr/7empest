@@ -1,6 +1,6 @@
-# Twister GUI
+# 7empest
 
-![Twister GUI: a tornado with a green check mark](assets/cover.png)
+![7empest: a tornado with a green check mark](assets/cover.png)
 
 A small desktop app for running [Zephyr](https://www.zephyrproject.org/) tests.
 Pick tests from a list, press Run, and see the results and the code coverage.
@@ -38,8 +38,8 @@ The app itself needs no further packages and has no build step.
 ## Setup
 
 ```
-git clone https://github.com/ahmetozdemirrr/twister-gui.git
-cd twister-gui
+git clone https://github.com/ahmetozdemirrr/7empest.git
+cd 7empest
 cp config.example.json config.json
 ```
 
@@ -67,7 +67,7 @@ Start the app with the Python of the virtual environment:
 3. The results open when the run is over. Search for `kernel/sem.c` in the
    **Coverage** tab.
 
-`twister_gui.example.failing` fails on purpose. Run it to see how a failure
+`7empest.example.failing` fails on purpose. Run it to see how a failure
 looks. If you add or remove tests, press **Refresh** to update the list.
 
 ## Results
@@ -88,13 +88,16 @@ so its own summary can differ from the app in this case.
 
 | Path | Content |
 |---|---|
-| `twister_gui/runner.py` | Builds the Twister commands, starts and stops them |
-| `twister_gui/results.py` | Reads Twister's JSON files |
-| `twister_gui/history.py`, `logs.py` | Run folders and log files |
-| `twister_gui/ui/` | The windows |
+| `tempest/runner.py` | Builds the Twister commands, starts and stops them |
+| `tempest/results.py` | Reads Twister's JSON files |
+| `tempest/history.py`, `logs.py` | Run folders and log files |
+| `tempest/ui/` | The windows |
 | `examples/failing/` | The test that fails on purpose |
 | `cache/` | Saved test lists |
 | `runs/<date-time>/` | One folder per run. `out/` is Twister's output folder |
+
+The Python package is called `tempest` because a module name cannot start with a
+digit.
 
 A run of one kernel test takes about 25 MB on disk, or 70 MB with coverage.
 Delete old runs in the **History** tab.
