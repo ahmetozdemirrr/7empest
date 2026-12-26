@@ -142,8 +142,9 @@ Delete old runs in the **History** tab.
 python3 -m unittest discover tests
 ```
 
-They cover the reading of the JSON files, the test tree and the platform check.
-They need neither Zephyr nor a display.
+They cover the reading of the JSON files, the test tree, the platform check, and
+starting and stopping a run. They need neither Zephyr nor a display. GitHub runs
+them on every push to `main` and on every pull request.
 
 ## License
 
