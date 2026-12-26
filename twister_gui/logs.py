@@ -71,3 +71,14 @@ class RunLogs:
                     title = f"{path.parent.name}: {path.name}"
                 chunks.append((title, text))
         return chunks
+
+
+def read_log(path, max_bytes=2 * 1024 * 1024):
+    """Return the cleaned text of a log, only its end if it is very long."""
+    with open(path, "rb") as file:
+        size = file.seek(0, os.SEEK_END)
+        file.seek(max(0, size - max_bytes))
+        text = clean(file.read().decode("utf-8", "replace"))
+    if size > max_bytes:
+        text = f"[only the last part, full log: {path}]\n{text}"
+    return text

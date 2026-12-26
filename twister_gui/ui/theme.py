@@ -8,12 +8,14 @@ LIGHT = {
     "muted": "#666c74", "button": "#e4e7eb", "hover": "#d5dae0",
     "border": "#b9bfc7", "accent": "#1f63b5", "accent_hover": "#184f91",
     "accent_text": "#ffffff", "selected": "#cfe2f8",
+    "passed": "#1a7037", "failed": "#b3261e", "skipped": "#8a5a00",
 }  # fmt: skip
 DARK = {
     "window": "#1e2126", "field": "#15171b", "text": "#e3e6ea",
     "muted": "#9299a3", "button": "#2e333b", "hover": "#3a414b",
     "border": "#454c57", "accent": "#2f73c4", "accent_hover": "#3d83d8",
     "accent_text": "#ffffff", "selected": "#264a73",
+    "passed": "#6cc985", "failed": "#ff8f87", "skipped": "#e3b341",
 }  # fmt: skip
 
 
@@ -45,11 +47,15 @@ def apply_theme(root, dark):
         background=[("disabled", c["window"]), ("active", c["accent_hover"])],
         foreground=[("disabled", c["muted"])],
     )
-    style.map("TCheckbutton", background=[("active", c["window"])])
-    style.configure(
-        "TCheckbutton", indicatorbackground=c["field"], indicatorforeground=c["text"]
-    )
-    style.map("TCheckbutton", indicatorbackground=[("pressed", c["hover"])])
+    for name in ("TCheckbutton", "TRadiobutton"):
+        style.configure(
+            name, indicatorbackground=c["field"], indicatorforeground=c["text"]
+        )
+        style.map(
+            name,
+            background=[("active", c["window"])],
+            indicatorbackground=[("pressed", c["hover"])],
+        )
     style.configure("TCombobox", background=c["button"])
     style.map("TCombobox", fieldbackground=[("disabled", c["window"])])
     style.configure("TNotebook.Tab", background=c["button"], padding=(12, 5))
@@ -76,8 +82,10 @@ def _color_plain_widgets(widget, c):
             relief="flat",
         )  # fmt: skip
         widget.tag_configure("title", foreground=c["muted"])
+        widget.tag_configure("problem", foreground=c["failed"])
     elif isinstance(widget, ttk.Treeview):
-        widget.tag_configure("muted", foreground=c["muted"])
+        for tag in ("muted", "passed", "failed", "skipped"):
+            widget.tag_configure(tag, foreground=c[tag])
     elif isinstance(widget, ttk.Combobox):
         popdown = widget.tk.call("ttk::combobox::PopdownWindow", widget)
         widget.tk.call(

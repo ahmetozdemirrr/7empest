@@ -3,7 +3,10 @@
 import tkinter as tk
 from tkinter import messagebox, ttk
 
+from ..history import list_runs
 from ..settings import load_dark_mode, save_dark_mode
+from .history_tab import HistoryTab
+from .results_window import ResultsWindow
 from .run_tab import RunTab
 from .tests_tab import TestsTab
 from .theme import apply_theme
@@ -16,6 +19,7 @@ class App(tk.Tk):
         self.geometry("1100x700")
         self.minsize(700, 400)
         self._closing = False
+        self._result_windows = {}  # run folder -> window
 
         self.tabs = ttk.Notebook(self)
         self.tabs.pack(fill="both", expand=True)
@@ -23,6 +27,8 @@ class App(tk.Tk):
         self.tabs.add(self.tests_tab, text="Tests")
         self.run_tab = RunTab(self.tabs, config, self._run_state_changed)
         self.tabs.add(self.run_tab, text="Run")
+        self.history_tab = HistoryTab(self.tabs, self.open_results)
+        self.tabs.add(self.history_tab, text="History")
 
         self.dark = tk.BooleanVar(value=load_dark_mode())
         toggle = ttk.Checkbutton(
@@ -45,6 +51,30 @@ class App(tk.Tk):
         self.tests_tab.set_run_active(active)
         if self._closing and not active:
             self.after_idle(self._quit)
+            return
+        self.history_tab.reload()
+        job = self.run_tab.job
+        if not active and job.info["state"] == "finished":
+            for run in list_runs():
+                if run.folder == job.folder:
+                    self.open_results(run)
+
+    def open_results(self, run):
+        """Show the results of a run, in its existing window if there is one."""
+        window = self._result_windows.get(run.folder)
+        if window is not None and window.winfo_exists():
+            window.lift()
+            window.focus_set()
+            return
+        window = ResultsWindow(self, run)
+        try:
+            window.load()
+        except (OSError, ValueError, KeyError) as err:
+            window.destroy()
+            messagebox.showerror("Cannot open the run", str(err), parent=self)
+            return
+        self._result_windows[run.folder] = window
+        apply_theme(self, self.dark.get())
 
     def _change_theme(self):
         apply_theme(self, self.dark.get())
