@@ -237,8 +237,6 @@ def coverage_report(run_folder):
 def _file_coverage(item, path):
     fields = {}
     for kind in ("line", "branch"):
-        total = item[f"{kind}_total"]
-        fields[f"{kind}_covered"] = item[f"{kind}_covered"]
-        fields[f"{kind}_total"] = total
-        fields[f"{kind}_percent"] = item[f"{kind}_percent"] if total else None
+        for value in ("covered", "total", "percent"):
+            fields[f"{kind}_{value}"] = item[f"{kind}_{value}"]
     return FileCoverage(path=path, **fields)
