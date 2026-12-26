@@ -1,6 +1,6 @@
 # Twister GUI
 
-![Twister GUI: a tornado with a lightning bolt and a check mark](assets/cover.png)
+![Twister GUI: a tornado with a green check mark](assets/cover.png)
 
 A small desktop app for running [Zephyr](https://www.zephyrproject.org/) tests.
 Pick tests from a list, press Run, and see the results and the code coverage.
