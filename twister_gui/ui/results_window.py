@@ -1,4 +1,4 @@
-"""Results of one run: every test with its reason and logs."""
+"""Results of one run: every test with its reason and logs, and coverage."""
 
 import re
 import tkinter as tk
@@ -6,6 +6,7 @@ from tkinter import ttk
 
 from ..logs import read_log
 from ..results import count_statuses, find_reason, read_run
+from .coverage_view import CoverageView
 
 LOGS = (("Test output", "handler.log"), ("Build log", "build.log"))
 PROBLEM = re.compile(r"Assertion failed at|ZEPHYR FATAL ERROR|\berror:|CMake Error")
@@ -36,7 +37,15 @@ class ResultsWindow(tk.Toplevel):
             row=0, column=0, sticky="w", pady=(0, 8)
         )
         panes = ttk.PanedWindow(body, orient="vertical")
-        panes.grid(row=1, column=0, sticky="nsew")
+        self.coverage = None
+        if run.coverage:
+            self.tabs = ttk.Notebook(body)
+            self.tabs.grid(row=1, column=0, sticky="nsew")
+            self.tabs.add(panes, text="Tests")
+            self.coverage = CoverageView(self.tabs, run.folder)
+            self.tabs.add(self.coverage, text="Coverage")
+        else:
+            panes.grid(row=1, column=0, sticky="nsew")
         panes.add(self._build_table(panes), weight=2)
         panes.add(self._build_details(panes), weight=3)
 

@@ -193,3 +193,52 @@ def _build_dir(suite, outdir):
         path,
         suite["name"],
     )
+
+
+@dataclass(frozen=True)
+class FileCoverage:
+    """Coverage of one source file, or of all files together."""
+
+    path: str
+    line_covered: int
+    line_total: int
+    line_percent: float | None  # None: the file has no countable lines
+    branch_covered: int
+    branch_total: int
+    branch_percent: float | None
+
+
+def read_coverage(run_folder):
+    """Return (total, files) of a run, or None if it has no coverage data.
+
+    The percentages are gcovr's own. Counting coverage.json by hand gives
+    other numbers, as it includes branches that Twister excludes.
+    """
+    try:
+        text = coverage_file(run_folder).read_text(encoding="utf-8")
+    except FileNotFoundError:
+        return None
+    data = json.loads(text)
+    if not data["files"]:
+        return None
+    files = [_file_coverage(item, item["filename"]) for item in data["files"]]
+    return _file_coverage(data, "Total"), sorted(files, key=lambda file: file.path)
+
+
+def coverage_file(run_folder):
+    return Path(run_folder) / "out" / "coverage_summary.json"
+
+
+def coverage_report(run_folder):
+    """Path of the detailed HTML report. The file may not exist."""
+    return Path(run_folder) / "out" / "coverage" / "index.html"
+
+
+def _file_coverage(item, path):
+    fields = {}
+    for kind in ("line", "branch"):
+        total = item[f"{kind}_total"]
+        fields[f"{kind}_covered"] = item[f"{kind}_covered"]
+        fields[f"{kind}_total"] = total
+        fields[f"{kind}_percent"] = item[f"{kind}_percent"] if total else None
+    return FileCoverage(path=path, **fields)
