@@ -1,0 +1,12 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1280" height="640" viewBox="0 0 1280 640" font-family="DejaVu Sans, sans-serif"><defs><linearGradient id="sky" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#25395a"/><stop offset="1" stop-color="#0f1a2b"/></linearGradient></defs>
+<rect width="1280" height="640" fill="url(#sky)"/>
+<g stroke="#5f83b3" stroke-opacity=".45" stroke-width="5" stroke-linecap="round"><path d="M640 60 l-14 44"/><path d="M760 20 l-14 44"/><path d="M905 70 l-14 44"/><path d="M1040 30 l-14 44"/><path d="M1180 80 l-14 44"/><path d="M1235 250 l-14 44"/><path d="M1215 500 l-14 44"/><path d="M980 540 l-14 44"/><path d="M820 560 l-14 44"/><path d="M660 520 l-14 44"/><path d="M60 90 l-14 44"/><path d="M40 330 l-14 44"/><path d="M90 560 l-14 44"/></g>
+<g transform="translate(40 50) scale(1.05)"><g fill="none" stroke-width="30" stroke-linecap="round"><path d="M92 118 Q248 146 404 118" stroke="#e8f1fb"/><path d="M122 172 Q257 196 392 172" stroke="#c3daf3"/><path d="M160 226 Q266 245 372 226" stroke="#97c0ea"/><path d="M196 280 Q266 293 336 280" stroke="#6ba5df"/><path d="M222 334 Q261 341 300 334" stroke="#4b90d6"/><path d="M238 388 Q255 391 272 388" stroke="#3a80cc"/></g>
+<path d="M150 252 L92 350 H134 L118 424 L196 320 H150 L178 252 Z" fill="#ffc93c" stroke="#0f1a2b" stroke-width="10" stroke-linejoin="round"/>
+<circle cx="372" cy="376" r="84" fill="#0f1a2b"/><circle cx="372" cy="376" r="70" fill="#2ea55a"/>
+<path d="M338 378 L363 403 L408 352" fill="none" stroke="#fff" stroke-width="22" stroke-linecap="round" stroke-linejoin="round"/></g>
+<text x="600" y="270" font-size="92" font-weight="bold" fill="#fff">Twister GUI</text>
+<text x="604" y="330" font-size="30" fill="#c3daf3">Run Zephyr tests from your desktop.</text>
+<text x="604" y="374" font-size="30" fill="#c3daf3">See results, logs and coverage.</text>
+<rect x="604" y="420" width="160" height="54" rx="27" fill="#2ea55a"/><text x="684.0" y="456" font-size="25" font-weight="bold" text-anchor="middle" fill="#fff">PASSED</text><rect x="784" y="420" width="160" height="54" rx="27" fill="#c8453b"/><text x="864.0" y="456" font-size="25" font-weight="bold" text-anchor="middle" fill="#fff">FAILED</text><rect x="964" y="420" width="196" height="54" rx="27" fill="#2f73bd"/><text x="1062.0" y="456" font-size="25" font-weight="bold" text-anchor="middle" fill="#fff">COVERAGE</text>
+</svg>

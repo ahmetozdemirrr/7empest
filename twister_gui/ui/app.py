@@ -3,6 +3,7 @@
 import tkinter as tk
 from tkinter import messagebox, ttk
 
+from ..config import ICON_FILE
 from ..history import list_runs
 from ..settings import load_dark_mode, save_dark_mode
 from .history_tab import HistoryTab
@@ -16,6 +17,11 @@ class App(tk.Tk):
     def __init__(self, config):
         super().__init__(className="TwisterGui")
         self.title("Twister GUI")
+        try:
+            self._icon = tk.PhotoImage(file=ICON_FILE)
+            self.iconphoto(True, self._icon)  # also for the result windows
+        except tk.TclError:
+            pass  # the app works without its icon
         self.geometry("1100x700")
         self.minsize(700, 400)
         self._closing = False

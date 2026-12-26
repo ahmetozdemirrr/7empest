@@ -1,5 +1,7 @@
 # Twister GUI
 
+![Twister GUI: a tornado with a lightning bolt and a check mark](assets/cover.png)
+
 A small desktop app for running [Zephyr](https://www.zephyrproject.org/) tests.
 Pick tests from a list, press Run, and see the results and the code coverage.
 
@@ -110,3 +112,10 @@ python3 -m unittest discover tests
 ```
 
 They cover the reading of the JSON files and need neither Zephyr nor a display.
+
+## License
+
+Copyright 2026 Ahmet Özdemir
+
+Licensed under the [Apache License 2.0](LICENSE). This is an independent
+project, not part of the Zephyr Project.
