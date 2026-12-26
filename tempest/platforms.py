@@ -161,7 +161,7 @@ class Checker:
             solution = f"Add it to the Zephyr SDK with:\n{self.config.sdk_dir}/setup.sh -t {name}"
         else:
             name = " or ".join(names)
-            solution = f"See the names and options with:\n{self.config.sdk_dir}/setup.sh -h"
+            solution = f"See the names and options with:\n{self.config.sdk_dir}/setup.sh '-?'"
         return Problem(f"Toolchain {name} is not installed", solution)
 
     def _qemu_problem(self, platform):
